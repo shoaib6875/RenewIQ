@@ -1,3 +1,7 @@
+﻿# RenewIQ — Multi-Tenant Subscription & Billing SaaS
+
+![RenewIQ Architecture](docs/architecture.png)
+
 # RenewIQ
 
 RenewIQ is a multi-tenant subscription and renewal management platform for small businesses. The demo tenant is **FitPro Gym**. It gives operators one place to manage customers, plans, memberships, invoices, renewals, payment activity, and AI-assisted retention insights.
@@ -10,12 +14,12 @@ Subscription businesses often track members, renewals, and collections across di
 
 ```text
 Recruiter / business user
-          │
-          ▼
- React SPA ── Nginx (/api proxy) ── Spring Boot API
-                                      │       │
+          â”‚
+          â–¼
+ React SPA â”€â”€ Nginx (/api proxy) â”€â”€ Spring Boot API
+                                      â”‚       â”‚
                                   PostgreSQL  Redis
-                                      │
+                                      â”‚
                                Flyway migrations
 ```
 
@@ -94,3 +98,4 @@ See [.env.example](.env.example) for local Compose defaults and the full list. P
 ## API Overview
 
 Authentication: `/api/auth/register`, `/api/auth/login`, `/api/auth/me`. Tenant business APIs cover dashboard, customers, plans, subscriptions, invoices, payments, renewals, analytics, activities, AI insights, and the manual renewal-cycle trigger. The payment provider webhook is `/api/webhooks/payments`; actuator health is `/actuator/health`.
+
