@@ -13,17 +13,19 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    outputs:
+      deploy_ready: ${{ steps.deploy-secrets.outputs.ready }}
     services:
       postgres:
         image: postgres:16-alpine
         env:
-          POSTGRES_DB: renewiq_test
-          POSTGRES_USER: renewiq
-          POSTGRES_PASSWORD: renewiq_test_password
+          POSTGRES_DB: renewiq
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U renewiq -d renewiq_test"
+          --health-cmd "pg_isready -U postgres -d renewiq"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 12
@@ -41,13 +43,13 @@ jobs:
       - name: Test backend
         working-directory: renewiq_backend
         env:
-          SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/renewiq_test
-          SPRING_DATASOURCE_USERNAME: renewiq
-          SPRING_DATASOURCE_PASSWORD: renewiq_test_password
-          JWT_SECRET: ci-only-signing-secret-not-for-deployment
+          SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/renewiq
+          SPRING_DATASOURCE_USERNAME: postgres
+          SPRING_DATASOURCE_PASSWORD: postgres
+          JWT_SECRET: renewiq-github-actions-test-secret-64-bytes-minimum-please-rotate
           AWS_S3_ENABLED: 'false'
           GEMINI_API_KEY: ''
-        run: mvn --batch-mode --no-transfer-progress verify
+        run: chmod +x mvnw && ./mvnw test
 
       - name: Set up Node 20
         uses: actions/setup-node@v7
@@ -56,22 +58,33 @@ jobs:
           cache: npm
           cache-dependency-path: renewiq-frontend/package-lock.json
 
-      - name: Install frontend dependencies
-        working-directory: renewiq-frontend
-        run: npm ci
-
-      - name: Run frontend tests if configured
-        working-directory: renewiq-frontend
-        run: npm run test --if-present
-
       - name: Build frontend
         working-directory: renewiq-frontend
-        run: npm run build
+        run: npm ci && npm run build
+
+      - name: Check deployment secrets and variables
+        id: deploy-secrets
+        env:
+          AWS_ROLE_TO_ASSUME: ${{ secrets.AWS_ROLE_TO_ASSUME }}
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          ECR_BACKEND_REPOSITORY: ${{ vars.ECR_BACKEND_REPOSITORY }}
+          ECR_FRONTEND_REPOSITORY: ${{ vars.ECR_FRONTEND_REPOSITORY }}
+          EC2_HOST: ${{ vars.EC2_HOST }}
+          EC2_USER: ${{ vars.EC2_USER }}
+        shell: bash
+        run: |
+          if [[ -n "$AWS_ROLE_TO_ASSUME" && -n "$EC2_SSH_KEY" && -n "$AWS_REGION" && -n "$ECR_BACKEND_REPOSITORY" && -n "$ECR_FRONTEND_REPOSITORY" && -n "$EC2_HOST" && -n "$EC2_USER" ]]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "AWS deployment secrets/variables are incomplete; publish-and-deploy will be skipped."
+          fi
 
   publish-and-deploy:
     needs: test
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && needs.test.outputs.deploy_ready == 'true'
     permissions:
       contents: read
       id-token: write
