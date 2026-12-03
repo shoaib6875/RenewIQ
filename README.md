@@ -4,6 +4,8 @@
 
 # RenewIQ
 
+**Live frontend preview:** [https://shoaib6875.github.io/RenewIQ/](https://shoaib6875.github.io/RenewIQ/)
+
 RenewIQ is a multi-tenant subscription and renewal management platform for small businesses. The demo tenant is **FitPro Gym**. It gives operators one place to manage customers, plans, memberships, invoices, renewals, payment activity, and AI-assisted retention insights.
 
 ## Problem Statement

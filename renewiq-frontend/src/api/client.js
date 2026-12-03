@@ -1,4 +1,7 @@
+import { demoApiRequest } from '../utils/defaultData'
+
 const API_BASE = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '')
+const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true' && !import.meta.env.VITE_API_URL
 export const TOKEN_KEY = 'renewiq_token'
 
 function dispatchUnauthorized() {
@@ -16,10 +19,12 @@ async function request(path, options = {}) {
 
   let response
   try {
-    response = await fetch(`${API_BASE}${path.startsWith('/') ? path : `/${path}`}`, {
-      ...options,
-      headers,
-    })
+    response = DEMO_MODE
+      ? demoApiRequest(path, options)
+      : await fetch(`${API_BASE}${path.startsWith('/') ? path : `/${path}`}`, {
+          ...options,
+          headers,
+        })
   } catch {
     throw new Error('Could not connect to RenewIQ. Check that the backend is running and try again.')
   }
