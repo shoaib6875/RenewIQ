@@ -1,0 +1,4 @@
+package com.example.renewiq_backend.controller;
+import com.example.renewiq_backend.dto.ApiDtos.*;import com.example.renewiq_backend.service.*;import jakarta.validation.Valid;import org.springframework.http.*;import org.springframework.web.bind.annotation.*;import java.util.*;
+@RestController @RequestMapping("/api/plans") public class PlanController {private final PlanService service;public PlanController(PlanService s){service=s;}
+ @GetMapping public List<PlanDto> list(){return service.list();}@PostMapping public ResponseEntity<PlanDto> create(@Valid @RequestBody PlanRequest r){return ResponseEntity.status(201).body(ApiMapper.plan(service.create(r)));}@PutMapping("/{id}")public PlanDto update(@PathVariable Long id,@Valid @RequestBody PlanRequest r){return ApiMapper.plan(service.update(id,r));}@DeleteMapping("/{id}")public ResponseEntity<Void> delete(@PathVariable Long id){service.delete(id);return ResponseEntity.noContent().build();}}

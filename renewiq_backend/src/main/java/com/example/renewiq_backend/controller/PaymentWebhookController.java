@@ -1,0 +1,3 @@
+package com.example.renewiq_backend.controller;
+import com.example.renewiq_backend.dto.ApiDtos.WebhookRequest;import com.example.renewiq_backend.security.TenantContext;import com.example.renewiq_backend.service.BillingService;import jakarta.validation.Valid;import org.springframework.http.*;import org.springframework.web.bind.annotation.*;import java.util.*;
+@RestController @RequestMapping("/api/webhooks") public class PaymentWebhookController {private final BillingService billing;public PaymentWebhookController(BillingService b){billing=b;}@PostMapping("/payments") public ResponseEntity<Map<String,Object>> payment(@Valid @RequestBody WebhookRequest r){try{return ResponseEntity.ok(billing.receiveWebhook(r));}finally{TenantContext.clear();}}}

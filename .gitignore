@@ -1,0 +1,8 @@
+﻿.env
+*.log
+.DS_Store
+.idea/
+.vscode/
+renewiq-frontend/node_modules/
+renewiq-frontend/dist/
+renewiq_backend/target/

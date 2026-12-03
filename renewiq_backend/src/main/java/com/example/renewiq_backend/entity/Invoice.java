@@ -1,0 +1,9 @@
+package com.example.renewiq_backend.entity;
+import jakarta.persistence.*;import java.math.BigDecimal;import java.time.*;
+@Entity @Table(name="invoices") public class Invoice {
+ @Id @GeneratedValue(strategy=GenerationType.IDENTITY)private Long id;@Column(name="tenant_id",nullable=false)private Long tenantId;@Column(name="customer_id",nullable=false)private Long customerId;@Column(name="subscription_id")private Long subscriptionId;
+ @Column(name="invoice_number",nullable=false)private String invoiceNumber;@Column(nullable=false,precision=12,scale=2)private BigDecimal amount;@Column(nullable=false)private String status;
+ @Column(name="due_date",nullable=false)private LocalDate dueDate;@Column(name="paid_date")private LocalDate paidDate;@Column(name="renewal_cycle_date")private LocalDate renewalCycleDate;@Column(nullable=false)private String currency="INR";@Column(name="created_at",nullable=false)private OffsetDateTime createdAt;@Column(name="updated_at",nullable=false)private OffsetDateTime updatedAt;
+ protected Invoice(){}public Invoice(Long t,Long c,Long s,String no,BigDecimal amount,String status,LocalDate due){tenantId=t;customerId=c;subscriptionId=s;invoiceNumber=no;this.amount=amount;this.status=status;dueDate=due;createdAt=updatedAt=OffsetDateTime.now();}
+ public void markPaid(LocalDate date){status="paid";paidDate=date;updatedAt=OffsetDateTime.now();}public Long getId(){return id;}public Long getTenantId(){return tenantId;}public Long getCustomerId(){return customerId;}public Long getSubscriptionId(){return subscriptionId;}public String getInvoiceNumber(){return invoiceNumber;}public BigDecimal getAmount(){return amount;}public String getStatus(){return status;}public LocalDate getDueDate(){return dueDate;}public LocalDate getPaidDate(){return paidDate;}public String getCurrency(){return currency;}public LocalDate getRenewalCycleDate(){return renewalCycleDate;}
+}

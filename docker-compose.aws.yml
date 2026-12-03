@@ -1,0 +1,50 @@
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    networks: [renewiq]
+
+  backend:
+    image: ${BACKEND_IMAGE:?Set BACKEND_IMAGE to the backend ECR image}
+    restart: unless-stopped
+    environment:
+      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL:?Set the RDS JDBC URL}
+      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME:?Set the RDS username}
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD:?Set the RDS password}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      APP_CORS_ORIGINS: ${APP_CORS_ORIGINS:-https://renewiq.example.com}
+      AWS_S3_ENABLED: ${AWS_S3_ENABLED:-true}
+      AWS_S3_BUCKET: ${AWS_S3_BUCKET:?Set AWS_S3_BUCKET}
+      AWS_REGION: ${AWS_REGION:?Set AWS_REGION}
+    depends_on:
+      redis:
+        condition: service_healthy
+    expose:
+      - "8080"
+    networks: [renewiq]
+
+  frontend:
+    image: ${FRONTEND_IMAGE:?Set FRONTEND_IMAGE to the frontend ECR image}
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "80:80"
+    networks: [renewiq]
+
+volumes:
+  redis_data:
+
+networks:
+  renewiq:
+    driver: bridge

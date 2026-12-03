@@ -1,0 +1,6 @@
+package com.example.renewiq_backend.entity;
+import jakarta.persistence.*;import java.math.BigDecimal;import java.time.OffsetDateTime;
+@Entity @Table(name="invoice_items") public class InvoiceItem {
+ @Id @GeneratedValue(strategy=GenerationType.IDENTITY)private Long id;@Column(name="tenant_id",nullable=false)private Long tenantId;@Column(name="invoice_id",nullable=false)private Long invoiceId;@Column(nullable=false)private String description;@Column(nullable=false)private int quantity;@Column(name="unit_price",nullable=false,precision=12,scale=2)private BigDecimal unitPrice;@Column(nullable=false,precision=12,scale=2)private BigDecimal amount;@Column(name="created_at",nullable=false)private OffsetDateTime createdAt;
+ protected InvoiceItem(){}public InvoiceItem(Long t,Long i,String d,int q,BigDecimal u,BigDecimal a){tenantId=t;invoiceId=i;description=d;quantity=q;unitPrice=u;amount=a;createdAt=OffsetDateTime.now();}public Long getId(){return id;}public Long getTenantId(){return tenantId;}public Long getInvoiceId(){return invoiceId;}public String getDescription(){return description;}public int getQuantity(){return quantity;}public BigDecimal getUnitPrice(){return unitPrice;}public BigDecimal getAmount(){return amount;}
+}
