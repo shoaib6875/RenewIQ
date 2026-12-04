@@ -1611,6 +1611,8 @@ tbody td .btn + .btn { margin-left: 5px; }
 .renewal-toolbar { justify-content: flex-start; }
 .renewal-toolbar .metric-pill { margin-left: auto; }
 .generate-insights { min-height: 39px; }
+.subscription-prerequisite { display: grid; gap: 5px; margin-bottom: 17px; padding: 13px 15px; border: 1px solid color-mix(in srgb,var(--warning) 34%,var(--border)); border-radius: 11px; color: var(--text-muted); background: var(--warning-bg); font-size: 11px; line-height: 1.55; }
+.subscription-prerequisite strong { color: var(--text); font-size: 12px; }
 @media (max-width: 720px) { .insight-grid { grid-template-columns: 1fr; } .intelligence-banner { align-items: flex-start; } .intelligence-banner .badge { display: none; } .topbar-breadcrumb { display: none; } .topbar-shortcuts { display: none; } }
 
 /* Sidebar polish and merchant identity */

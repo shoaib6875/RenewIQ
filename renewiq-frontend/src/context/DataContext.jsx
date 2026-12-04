@@ -146,7 +146,18 @@ export function DataProvider({ children }) {
   const deleteCustomer = (id) => runMutation(() => api.delete(`/customers/${id}`), 'Customer deleted')
   const savePlan = (form) => runMutation(() => form.id ? api.put(`/plans/${form.id}`, form) : api.post('/plans', form), form.id ? 'Plan updated' : 'Plan created')
   const deletePlan = (id) => runMutation(() => api.delete(`/plans/${id}`), 'Plan deleted')
-  const saveSubscription = (form) => runMutation(() => api.post('/subscriptions', { ...form, customerId: Number(form.customerId), planId: Number(form.planId) }), 'Subscription created and invoice generated')
+  const saveSubscription = (form) => {
+    const customer = data.customers.find((item) => String(item.id) === String(form.customerId))
+    const plan = data.plans.find((item) => String(item.id) === String(form.planId))
+    if (!customer || !plan) {
+      return runMutation(() => Promise.reject(new Error('Choose a valid customer and plan.')), null)
+    }
+    return runMutation(() => api.post('/subscriptions', {
+      ...form,
+      customerId: Number(customer.id),
+      planId: Number(plan.id),
+    }), 'Subscription created and invoice generated')
+  }
   const cancelSubscription = (id) => runMutation(() => api.patch(`/subscriptions/${id}/cancel`), 'Subscription cancelled')
   const deleteSubscription = (id) => runMutation(() => api.delete(`/subscriptions/${id}`), 'Subscription deleted')
   const markInvoicePaid = (id) => runMutation(() => api.patch(`/invoices/${id}/mark-paid`), 'Invoice marked as paid')
