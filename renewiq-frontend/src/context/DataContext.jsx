@@ -9,6 +9,12 @@ function normalizeUser(user) {
   return { ...user, name: user.businessName || user.name, ownerName: user.fullName || user.ownerName }
 }
 
+function normalizeSubscriptionId(id) {
+  if (id === undefined || id === null || String(id).trim() === '') return null
+  const numericId = Number(id)
+  return Number.isNaN(numericId) ? String(id) : numericId
+}
+
 export function DataProvider({ children }) {
   const [user, setUser] = useState(null)
   const [data, setData] = useState(emptyData)
@@ -147,15 +153,22 @@ export function DataProvider({ children }) {
   const savePlan = (form) => runMutation(() => form.id ? api.put(`/plans/${form.id}`, form) : api.post('/plans', form), form.id ? 'Plan updated' : 'Plan created')
   const deletePlan = (id) => runMutation(() => api.delete(`/plans/${id}`), 'Plan deleted')
   const saveSubscription = (form) => {
-    const customer = data.customers.find((item) => String(item.id) === String(form.customerId))
-    const plan = data.plans.find((item) => String(item.id) === String(form.planId))
-    if (!customer || !plan) {
+    const selectedCustomerId = form.customerId ?? form.customer_id
+    const selectedPlanId = form.planId ?? form.plan_id
+    const customer = data.customers.find((item) => String(item.id) === String(selectedCustomerId))
+    const plan = data.plans.find((item) => String(item.id) === String(selectedPlanId))
+    const customerId = normalizeSubscriptionId(customer?.id ?? selectedCustomerId)
+    const planId = normalizeSubscriptionId(plan?.id ?? selectedPlanId)
+    if (customerId === null || planId === null) {
       return runMutation(() => Promise.reject(new Error('Choose a valid customer and plan.')), null)
     }
+    const subscriptionFields = { ...form }
+    delete subscriptionFields.customer_id
+    delete subscriptionFields.plan_id
     return runMutation(() => api.post('/subscriptions', {
-      ...form,
-      customerId: Number(customer.id),
-      planId: Number(plan.id),
+      ...subscriptionFields,
+      customerId,
+      planId,
     }), 'Subscription created and invoice generated')
   }
   const cancelSubscription = (id) => runMutation(() => api.patch(`/subscriptions/${id}/cancel`), 'Subscription cancelled')
